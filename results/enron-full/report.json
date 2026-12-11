@@ -1,0 +1,82 @@
+{
+  "estimate": {
+    "model": "claude-haiku-5-5",
+    "documents": 241032,
+    "requests": 12052,
+    "system_tokens": 1033,
+    "input_tokens": 61334262,
+    "output_tokens": 84361200,
+    "batch": true,
+    "cost_usd": 24.2193,
+    "cost_if_cache_misses_usd": 24.7795,
+    "per_document_usd": 0.0001
+  },
+  "extract": {
+    "documents_ok": 241032,
+    "documents_without_text": 13172
+  },
+  "resolve": {
+    "derived_entities": 24325,
+    "merged_by_alias": 7,
+    "merged_by_name": 9530,
+    "merged_by_fuzzy_name": 1465,
+    "entities": 179315,
+    "canonical_entities": 168313,
+    "derived:EMAILED": 195069
+  },
+  "graph": {
+    "index": {
+      "documents": 254204,
+      "entities": 168313
+    },
+    "neo4j": {}
+  },
+  "patterns": {
+    "offline_requests": {
+      "status": "ok",
+      "rows": 200,
+      "description": "Emails asking to take a conversation out of email."
+    },
+    "destruction_late_2001": {
+      "status": "ok",
+      "rows": 200,
+      "description": "Emails about destroying documents between October and December 2001."
+    },
+    "accounting_concerns": {
+      "status": "ok",
+      "rows": 200,
+      "description": "Emails where someone says the numbers or the accounting look wrong."
+    },
+    "market_manipulation": {
+      "status": "ok",
+      "rows": 200,
+      "description": "Emails that describe moves meant to push market prices."
+    },
+    "bridge_people": {
+      "status": "ok",
+      "rows": 20,
+      "description": "People who connect otherwise separate groups."
+    },
+    "contact_bursts": {
+      "status": "ok",
+      "rows": 50,
+      "description": "Pairs whose email volume jumped in one month."
+    },
+    "groups": {
+      "status": "ok",
+      "rows": 13,
+      "description": "Clusters of people who mostly email each other."
+    },
+    "multi_deal_people": {
+      "status": "skipped: needs Neo4j (set KG_NEO4J_URI)",
+      "rows": 0,
+      "description": "People tied to more than one deal (Cypher; needs Neo4j)."
+    },
+    "concern_recipients": {
+      "status": "skipped: needs Neo4j (set KG_NEO4J_URI)",
+      "rows": 0,
+      "description": "Who received emails raising accounting concerns (Cypher; needs Neo4j)."
+    }
+  },
+  "golden": []
+}
