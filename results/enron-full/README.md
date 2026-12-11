@@ -14,3 +14,7 @@ The two Cypher patterns were skipped because no Neo4j was configured for the run
 
 Do not re-run `kg pilot --full` expecting saved answers to be reused: answers are saved per
 group of 20 emails, and the grouping changed with the fix that ends the run cleanly.
+
+`kg-dea-export/`: 81,155 nodes (46,042 people, 21,271 organizations, 7,387 deals, 6,455 locations),
+240,056 relationships (195,069 who-emailed-whom totals and 44,987 facts read from email text, each
+with its quote and Message-ID), 4,050 flags, and 254,204 email records with their maildir path.

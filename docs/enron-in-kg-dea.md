@@ -125,10 +125,17 @@ Checked, on a throwaway Neo4j Community 5.26 in the build container with the
 - The side-by-side loader leaves existing nodes and the `Meta` node alone, creates no
   relationship across datasets, gives the same counts when run twice, and keeps the quote.
 
+Checked with the full export in `results/enron-full/kg-dea-export` (81,155 nodes, 240,056
+relationships), on the same throwaway Neo4j:
+
+- kg-dea's unchanged `neo.load()` loaded it in 38 seconds.
+- The side-by-side loader loaded it in 38 seconds.
+
 Not checked:
 
 - Which Neo4j edition and version actually runs on Azure, and whether it is reachable.
 - The `--database` path, which needs Enterprise or Aura.
-- Load time and memory for the full export. `deploy/neo4j.sh` sets a 1 GB heap.
+- Memory for the full export under `deploy/neo4j.sh`'s 1 GB heap. The scratch Neo4j ran
+  with its default settings.
 - Any kg-dea code change described here. None was made.
 - Anything in Azure Blob Storage. Nothing was uploaded.
