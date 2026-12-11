@@ -1,0 +1,53 @@
+{
+  "dataset": "enron",
+  "id_prefix": "enron:",
+  "reads_like": "kg-dea inteldoc/neo.py load(): entities and evidence rows",
+  "nodes": {
+    "deal": 7387,
+    "location": 6455,
+    "organization": 21271,
+    "person": 46042
+  },
+  "nodes_with_a_relationship": 37324,
+  "relationships": {
+    "works_for": 33846,
+    "instructed": 1814,
+    "party_to": 3532,
+    "involved_in": 2914,
+    "reports_to": 1394,
+    "met_with": 1487,
+    "emailed": 195069
+  },
+  "skipped": {},
+  "flags": {
+    "mentions_market_manipulation": 627,
+    "mentions_document_destruction": 890,
+    "raises_accounting_concern": 1280,
+    "asks_to_take_offline": 728,
+    "mentions_offbook_entity": 525
+  },
+  "emails": 254204,
+  "emails_with_a_maildir_path": 254204,
+  "extra_keys_the_loader_does_not_read_yet": {
+    "entities": [
+      "dataset",
+      "connected"
+    ],
+    "evidence": [
+      "dataset",
+      "lane",
+      "quote",
+      "start",
+      "end",
+      "count",
+      "title"
+    ]
+  },
+  "notes": [
+    "cable is the email's Message-ID; the raw email is the document with that id",
+    "paragraph is always 0; start and end are character offsets of the quote in the email body after quoted replies and forwards are cut, so find the quote in the raw email by its text",
+    "emailed rows are per-pair totals from headers: count, first date in date, last in until_date, no cable",
+    "agency is the mailbox the email was found in",
+    "classification is U and controls empty throughout"
+  ]
+}
