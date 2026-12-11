@@ -15,28 +15,39 @@ Shipped packs:
 ## Quick start
 
 ```bash
-uv sync                    # or: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-kg run --pack childcare    # about 5 seconds, prints "checks: 8 of 8 passed"
-kg serve --pack childcare  # http://127.0.0.1:8000
-pytest                     # 15 tests, no network, no API calls
+uv sync --extra dev               # or: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+uv run kg run --pack childcare    # about 5 seconds, prints "checks: 8 of 8 passed"
+uv run kg serve --pack childcare  # http://127.0.0.1:8000
+uv run pytest                     # 15 tests, no network, no API calls
 ```
+
+(With an activated virtualenv, drop the `uv run` prefix.)
 
 Try the Enron pack on the small stand-in mailbox that ships with it (invented people, recorded
 model answers, nothing paid):
 
 ```bash
-kg --data-dir packs/enron/fixtures run --pack enron
-kg --data-dir packs/enron/fixtures serve --pack enron
+uv run kg --data-dir packs/enron/fixtures run --pack enron
+uv run kg --data-dir packs/enron/fixtures serve --pack enron
 ```
 
 ## The Enron pilot (the only step that costs money)
 
+Free steps (no credentials needed, nothing is sent to any model):
+
 ```bash
-ant auth login             # or put ANTHROPIC_API_KEY in .env (see .env.example; .env is never committed)
-kg fetch --pack enron      # downloads the CMU release (a few hundred MB, about 1.7 GB unpacked)
-kg pilot --pack enron      # dry run: samples 10,000 emails, builds the free graph, prints the estimate
-kg pilot --pack enron --confirm-spend   # the paid run
-kg serve --pack enron
+uv run kg fetch --pack enron   # downloads https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz
+                               # into packs/enron/data/ and unpacks maildir/ (about 1.7 GB; resumable)
+uv run kg pilot --pack enron   # dry run: samples 10,000 emails, builds the free header graph,
+                               # prints the cost estimate, writes state/reports/enron-latest.md
+uv run kg serve --pack enron   # browse the header graph at http://127.0.0.1:8000
+```
+
+The paid step, for the owner to run:
+
+```bash
+ant auth login                 # or put ANTHROPIC_API_KEY in .env (see .env.example; .env is never committed)
+uv run kg pilot --pack enron --confirm-spend
 ```
 
 What `--confirm-spend` does, in order:
