@@ -187,22 +187,46 @@ class AnthropicProvider:
         from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
         from anthropic.types.messages.batch_create_params import Request
 
+        import hashlib
+
         out: list[LLMResult] = []
-        for i in range(0, len(requests), 10_000):
-            chunk = requests[i : i + 10_000]
-            batch = self.client.messages.batches.create(requests=[
-                Request(custom_id=r.custom_id,
-                        params=MessageCreateParamsNonStreaming(**_anthropic_params(self.model, self.effort, r)))
-                for r in chunk
-            ])
-            log(f"  submitted batch {batch.id} with {len(chunk)} requests")
+        # 1,000 requests of 20 emails is roughly 45 MB, well inside the batch size limit
+        for i in range(0, len(requests), 1_000):
+            chunk = requests[i : i + 1_000]
+            # Remember the batch id before waiting, so a crash never pays for the same batch twice.
+            key = "batch|" + hashlib.sha1("|".join(sorted(r.custom_id for r in chunk)).encode()).hexdigest()
+            known = guard.store.cache_get(key)
+            if known:
+                batch_id = known[0]["batch_id"]
+                log(f"  picking up batch {batch_id} from an earlier run")
+            else:
+                batch = self.client.messages.batches.create(requests=[
+                    Request(custom_id=r.custom_id,
+                            params=MessageCreateParamsNonStreaming(**_anthropic_params(self.model, self.effort, r)))
+                    for r in chunk
+                ])
+                batch_id = batch.id
+                guard.store.cache_put(key, {"batch_id": batch_id}, {})
+                guard.store.db.commit()
+                log(f"  submitted batch {batch_id} with {len(chunk)} requests")
+            import anthropic
+
+            polls = 0
             while True:
-                b = self.client.messages.batches.retrieve(batch.id)
+                try:
+                    b = self.client.messages.batches.retrieve(batch_id)
+                except (anthropic.APIConnectionError, anthropic.InternalServerError, anthropic.RateLimitError) as e:
+                    log(f"  could not check batch {batch_id} ({type(e).__name__}); trying again")
+                    time.sleep(self.poll)
+                    continue
                 if b.processing_status == "ended":
                     break
                 c = b.request_counts
-                log(f"  batch {batch.id}: {c.processing} processing, {c.succeeded} done, {c.errored} errored")
+                if polls % 10 == 0:
+                    log(f"  batch {batch_id}: {c.processing} processing, {c.succeeded} done, {c.errored} errored")
+                polls += 1
                 time.sleep(self.poll)
+            batch = b
             seen = set()
             for res in self.client.messages.batches.results(batch.id):
                 seen.add(res.custom_id)

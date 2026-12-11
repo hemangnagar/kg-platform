@@ -8,3 +8,4 @@ state/
 packs/*/data/maildir/
 packs/*/data/*.tar.gz
 packs/*/data/*.part
+state-full/

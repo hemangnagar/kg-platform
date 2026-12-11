@@ -68,12 +68,16 @@ def run(pack: str = typer.Option(..., "--pack", "-p"),
 
 @app.command()
 def pilot(pack: str = typer.Option(..., "--pack", "-p"),
-          confirm_spend: bool = typer.Option(False, help="actually call the API (costs money)")):
+          confirm_spend: bool = typer.Option(False, help="actually call the API (costs money)"),
+          full: bool = typer.Option(False, help="read every document instead of the pack's sample"),
+          spend_cap: float = typer.Option(None, help="spend cap in USD for this run only (default: the pack's)")):
     """Sample the corpus, print the cost estimate; with --confirm-spend, run the paid text lane."""
     from .pipeline import pilot as run_pilot
 
     pk = _pack(pack)
-    res = run_pilot(pk, confirm_spend=confirm_spend, log=typer.echo)
+    if spend_cap is not None:
+        pk.meta.cost.spend_cap_usd = spend_cap
+    res = run_pilot(pk, confirm_spend=confirm_spend, log=typer.echo, full=full)
     _summary(res)
 
 

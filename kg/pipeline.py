@@ -211,14 +211,19 @@ def run_all(pack, provider: str = "offline", sample: bool = False, log=print, st
     return results
 
 
-def pilot(pack, confirm_spend: bool = False, log=print, store: Store | None = None) -> dict:
-    """The cost gate. Without confirm_spend it spends nothing and prints the estimate."""
+def pilot(pack, confirm_spend: bool = False, log=print, store: Store | None = None,
+          full: bool = False, slice_docs: int = 20_000) -> dict:
+    """The cost gate. Without confirm_spend it spends nothing and prints the estimate.
+
+    ``full`` reads every document instead of the pack's sample. The paid part after the
+    smoke batch goes in slices of ``slice_docs`` so each slice is saved before the next starts.
+    """
     if not pack.extract.enabled:
         raise SystemExit(f"pack {pack.name} has no text lane; use `kg run`")
     store = store or Store.for_pack(pack.name)
     results: dict = {}
     run_id = store.start_run("ingest")
-    smp = pack.meta.sample.model_dump() if pack.meta.sample else None
+    smp = pack.meta.sample.model_dump() if (pack.meta.sample and not full) else None
     log(f"pilot: sampling {smp['size'] if smp else 'all'} documents")
     results["ingest"] = ingest(pack, store, run_id, sample=smp, log=log)
     store.finish_run(run_id, results["ingest"])
@@ -247,8 +252,15 @@ def pilot(pack, confirm_spend: bool = False, log=print, store: Store | None = No
             results["extract"] = {"stopped": f"smoke batch cost ${per_doc:.6f}/doc, over {limit:.6f}", **smoke}
             log("stopping: the smoke batch cost more than expected. Nothing else was sent.")
         else:
-            rest = stage_extract(pack, store, "anthropic", log=log, docs=pending_docs(pack, store))
-            results["extract"] = {"smoke": smoke, "rest": rest}
+            rest: Counter = Counter()
+            while True:
+                todo = pending_docs(pack, store, slice_docs)
+                if not todo:
+                    break
+                part = stage_extract(pack, store, "anthropic", log=log, docs=todo)
+                rest.update({k: v for k, v in part.items() if isinstance(v, int)})
+                log(f"  spent so far ${store.total_spend():.2f}")
+            results["extract"] = {"smoke": smoke, "rest": dict(rest)}
     results["resolve"] = stage_resolve(pack, store, log=log)
     view, results["graph"] = stage_graph(pack, store, log=log)
     results["patterns"] = stage_patterns(pack, store, view, log=log)
