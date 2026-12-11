@@ -1,0 +1,45 @@
+owners:
+  record_id: owner_id
+  entities:
+    - {type: Owner, key: owner_id, props: {name: name}}
+    - {type: Address, key: "address | normalize_address", props: {text: address}}
+  edges:
+    - type: LOCATED_AT
+      from: {type: Owner, key: owner_id}
+      to: {type: Address, key: "address | normalize_address"}
+
+providers:
+  record_id: provider_id
+  entities:
+    - type: Provider
+      key: provider_id
+      props: {name: name, capacity: "capacity | int", licensed_on: "licensed_on | date", closed_on: "closed_on | date", phone: phone}
+    - {type: Address, key: "address | normalize_address", props: {text: address}}
+    - {type: BankAccount, key: deposit_account, props: {label: deposit_account}}
+  edges:
+    - {type: OWNED_BY, from: {type: Provider, key: provider_id}, to: {type: Owner, key: owner_id}}
+    - {type: LOCATED_AT, from: {type: Provider, key: provider_id}, to: {type: Address, key: "address | normalize_address"}}
+    - {type: DEPOSITS_TO, from: {type: Provider, key: provider_id}, to: {type: BankAccount, key: deposit_account}}
+
+children:
+  record_id: child_id
+  entities:
+    - {type: Child, key: child_id, props: {name: name, birth_year: "birth_year | int"}}
+
+claims:
+  record_id: claim_id
+  edges:
+    - type: CLAIMED_FOR
+      from: {type: Provider, key: provider_id}
+      to: {type: Child, key: child_id}
+      time: service_date
+      props: {claim_id: claim_id, hours: "hours | float", amount: "amount | float"}
+
+payments:
+  record_id: payment_id
+  edges:
+    - type: PAID
+      from: {type: Provider, key: provider_id}
+      to: {type: BankAccount, key: deposit_account}
+      time: paid_on
+      props: {payment_id: payment_id, amount: "amount | float"}

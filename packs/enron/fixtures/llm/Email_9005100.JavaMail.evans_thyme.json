@@ -1,0 +1,37 @@
+{
+  "entities": [
+    {
+      "ref": "e1",
+      "type": "Person",
+      "name": "Lena Fisk",
+      "quote": "Lena Fisk, please clean out"
+    },
+    {
+      "ref": "e2",
+      "type": "Person",
+      "name": "Jeff Hale",
+      "quote": "Thanks, Jeff Hale"
+    },
+    {
+      "ref": "e3",
+      "type": "Organization",
+      "name": "Condor Partners LP",
+      "quote": "the Condor Partners LP binders"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "INSTRUCTED",
+      "from": "e2",
+      "to": "e1",
+      "detail": "",
+      "quote": "please clean out the Condor Partners LP binders this week and shred the drafts"
+    }
+  ],
+  "flags": [
+    {
+      "flag": "mentions_document_destruction",
+      "quote": "shred the drafts"
+    }
+  ]
+}

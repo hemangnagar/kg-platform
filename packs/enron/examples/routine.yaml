@@ -1,0 +1,4 @@
+doc_id: example-1
+context: {from: someone@example.com, title: Lunch}
+text: "Works for me, see you at noon."
+output: {entities: [], relationships: [], flags: []}

@@ -1,0 +1,41 @@
+provider_id,name,owner_id,address,phone,capacity,licensed_on,closed_on,deposit_account
+P001,Golden Trails Family Care 01,O001,"6131 Pine Road, Demo City",555-0101,43,2023-11-29,,DEMO-60342748
+P002,Little Acorns Family Care 02,O002,"9080 Cedar Lane, Demo City",555-0102,42,2024-10-20,,DEMO-59009493
+P003,Tiny Minds Family Care 03,O003,"1374 Oak Lane, Demo City",555-0103,35,2021-04-15,,DEMO-90225780
+P004,Little Sprouts Family Care 04,O004,"9094 River Avenue, Demo City",555-0104,44,2023-12-26,,DEMO-99823502
+P005,Bright Steps Daycare 05,O005,"9379 Hill Street, Demo City",555-0105,41,2023-04-18,,DEMO-43772811
+P006,Willow Bees Learning Center 06,O006,"7285 Spring Lane, Demo City",555-0106,47,2024-06-23,,DEMO-23914900
+P007,Happy Bees Daycare 07,O007,"5576 Pine Avenue, Demo City",555-0107,27,2022-02-15,,DEMO-39932444
+P008,Sunny Hands Daycare 08,O008,"5931 Spring Drive, Demo City",555-0108,45,2025-04-08,,DEMO-92361880
+P009,Golden Bees Child Care 09,O009,"3708 Lake Drive, Demo City",555-0109,39,2024-03-25,,DEMO-78732605
+P010,Maple Stars Family Care 10,O010,"3363 Birch Street, Demo City",555-0110,38,2021-07-14,,DEMO-41395287
+P011,Happy Garden Child Care 11,O011,"7593 Oak Avenue, Demo City",555-0111,35,2025-09-20,,DEMO-18739757
+P012,Happy Acorns Family Care 12,O012,"8498 Lake Drive, Demo City",555-0112,47,2023-06-25,,DEMO-45853381
+P013,Rainbow Hands Daycare 13,O013,"6265 Grove Road, Demo City",555-0113,27,2021-11-08,,DEMO-47770760
+P014,Busy Steps Daycare 14,O014,"8449 Cedar Avenue, Demo City",555-0114,44,2022-11-30,,DEMO-74727426
+P015,Little Trails Learning Center 15,O015,"3261 Pine Lane, Demo City",555-0115,48,2025-10-26,,DEMO-55713898
+P016,Busy Sprouts Preschool 16,O016,"852 Cedar Street, Demo City",555-0116,48,2024-12-26,,DEMO-11499987
+P017,Maple Bees Family Care 17,O017,"1499 River Road, Demo City",555-0117,42,2022-07-29,,DEMO-27370617
+P018,Busy Hands Child Care 18,O018,"179 Lake Drive, Demo City",555-0118,46,2025-01-27,2026-07-11,DEMO-30179644
+P019,Little Bees Learning Center 19,O019,"9484 Pine Lane, Demo City",555-0119,50,2022-04-04,,DEMO-59696412
+P020,Tiny Sprouts Learning Center 20,O020,"2088 Hill Avenue, Demo City",555-0120,51,2024-11-11,,DEMO-69192824
+P021,Rainbow Hands Child Care 21,O021,"8233 Elm Road, Demo City",555-0121,46,2024-01-05,,DEMO-69729086
+P022,Maple Steps Learning Center 22,O022,"915 Cedar Lane, Demo City",555-0122,48,2022-11-05,,DEMO-85022620
+P023,Golden Steps Preschool 23,O023,"1729 Mill Road, Demo City",555-0123,41,2022-01-11,,DEMO-93273240
+P024,Willow Sprouts Child Care 24,O024,"2891 River Street, Demo City",555-0124,46,2024-11-26,,DEMO-33421417
+P025,Little Steps Child Care 25,O025,"4226 Elm Road, Demo City",555-0125,52,2023-12-23,,DEMO-33698408
+P026,Golden Stars Learning Center 26,O026,"2830 Lake Avenue, Demo City",555-0126,50,2024-11-15,,DEMO-99088695
+P027,Bright Acorns Daycare 27,O027,"8399 Spring Street, Demo City",555-0127,36,2021-06-13,,DEMO-13005672
+P028,Busy Hands Preschool 28,O028,"7751 River Avenue, Demo City",555-0128,60,2021-12-26,,DEMO-84143309
+P029,Little Minds Preschool 29,O029,"6902 Oak Avenue, Demo City",555-0129,27,2024-08-31,,DEMO-93888972
+P030,Busy Steps Child Care 30,O030,"2075 Birch Lane, Demo City",555-0130,49,2021-09-11,,DEMO-96816592
+P031,Bright Acorns Family Care 31,O031,"9528 Elm Lane, Demo City",555-0131,52,2024-12-26,,DEMO-90901114
+P032,Maple Acorns Daycare 32,O032,"8493 Lake Drive, Demo City",555-0132,45,2023-01-03,,DEMO-90901114
+P033,Rainbow Garden Preschool 33,O033,"1716 Hill Road, Demo City",555-0133,44,2024-01-17,,DEMO-90901114
+P034,Golden Minds Child Care 34,O034,"182 Birch Drive, Demo City",555-0134,44,2021-05-15,,DEMO-70823951
+P035,Golden Steps Child Care 35,O035,"6816 Hill Lane, Demo City",555-0135,49,2023-03-12,,DEMO-58488388
+P036,Willow Sprouts Daycare 36,O036,"7680 Elm Avenue, Demo City",555-0136,52,2022-12-18,,DEMO-88008863
+P037,Little Hands Daycare 37,O037,"7680 Elm Ave, Demo City",555-0137,53,2021-09-12,,DEMO-99974231
+P038,Little Sprouts Preschool 38,O038,"3417 Mill Street, Demo City",555-0138,56,2024-02-09,,DEMO-53953010
+P039,Little Acorns Family Care 39,O039,"418 Birch Road, Demo City",555-0139,57,2024-04-01,,DEMO-40107859
+P040,Busy Minds Preschool 40,O040,"3777 Spring Avenue, Demo City",555-0140,49,2025-03-14,,DEMO-14575727

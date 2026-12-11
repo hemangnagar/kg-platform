@@ -1,0 +1,24 @@
+note: Planted by tools/generate.py. Everything in this pack is synthetic.
+over_capacity:
+- P007
+- P013
+- P029
+double_billed_children:
+- C0101
+- C0202
+shared_deposit_account:
+- P031
+- P032
+- P033
+shared_address:
+- P036
+- P037
+billing_after_closure:
+- P018
+payment_spike:
+- P025
+counts:
+  providers: 40
+  children: 1500
+  claims: 64777
+  payments: 520

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge graph</title>
+<script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<style>
+  :root { --bg:#f7f7f5; --panel:#fff; --line:#e3e3df; --text:#1d1d1b; --muted:#6b6b66; --accent:#2f6fdf; --flag:#fde68a; --fact:#bfdbfe; --ent:#ddd6fe; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151514; --panel:#1e1e1c; --line:#33332f; --text:#ececea; --muted:#9a9a94; --flag:#6b5513; --fact:#1e3a66; --ent:#3b2e66; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; gap:16px; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:2; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .meta { color:var(--muted); font-size:12px; }
+  header input { flex:1; max-width:520px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:14px; }
+  main { display:grid; grid-template-columns: 380px 1fr; height: calc(100vh - 58px); }
+  aside { border-right:1px solid var(--line); overflow:auto; background:var(--panel); }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1; padding:9px; background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); cursor:pointer; font-size:13px; }
+  .tabs button.on { color:var(--text); border-color:var(--accent); }
+  .list { padding:6px 0; }
+  .item { padding:8px 14px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .item:hover { background:var(--bg); }
+  .item .t { font-weight:500; }
+  .item .s { color:var(--muted); font-size:12px; margin-top:2px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:10px; background:var(--bg); border:1px solid var(--line); color:var(--muted); margin-right:6px; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 14px 4px; }
+  section.detail { overflow:auto; display:grid; grid-template-rows: minmax(320px, 46vh) auto; }
+  #cy { border-bottom:1px solid var(--line); background:var(--panel); }
+  .info { padding:16px 20px; }
+  .info h2 { margin:0 0 6px; font-size:18px; }
+  .doc { white-space:pre-wrap; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; font-size:13px; }
+  mark { border-radius:3px; padding:0 1px; color:inherit; }
+  mark.flag { background:var(--flag); } mark.fact { background:var(--fact); } mark.entity { background:var(--ent); }
+  table { border-collapse:collapse; font-size:13px; width:100%; }
+  td, th { border-bottom:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top; }
+  .muted { color:var(--muted); }
+  .empty { padding:24px; color:var(--muted); }
+  a { color:var(--accent); cursor:pointer; text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Knowledge graph</h1>
+  <input id="q" placeholder="Search people, organizations, documents…" autocomplete="off">
+  <span class="meta" id="meta"></span>
+</header>
+<main>
+  <aside>
+    <div class="tabs"><button id="tab-results" class="on">Search</button><button id="tab-findings">Findings</button></div>
+    <div id="left" class="list"><div class="empty">Type to search, or open Findings to see what the patterns turned up.</div></div>
+  </aside>
+  <section class="detail">
+    <div id="cy"></div>
+    <div class="info" id="info"><div class="empty">Pick a result to see its connections and the text behind them.</div></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let META = {colors:{}};
+let cy = null;
+const api = (p) => fetch(p).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+async function init() {
+  META = await api("/api/meta");
+  $("title").textContent = META.title + (META.synthetic ? " (synthetic data)" : "");
+  const c = META.counts;
+  $("meta").textContent = `${c.documents} documents · ${c.entities} entities · ${c.edges} edges · ${c.flags} flags · $${META.spent_usd} spent`;
+  cy = cytoscape({ container: $("cy"), style: [
+    { selector: "node", style: { "label": "data(label)", "font-size": 10, "color": getComputedStyle(document.body).color,
+      "background-color": "data(color)", "width": 18, "height": 18, "text-valign": "bottom", "text-margin-y": 3 } },
+    { selector: "node.focus", style: { "width": 28, "height": 28, "border-width": 3, "border-color": "#111" } },
+    { selector: "edge", style: { "width": "data(w)", "line-color": "#a3a3a0", "target-arrow-color": "#a3a3a0",
+      "target-arrow-shape": "triangle", "curve-style": "bezier", "label": "data(label)", "font-size": 8, "color": "#888" } },
+  ]});
+  cy.on("tap", "node", (e) => open(e.target.id(), e.target.data("doc")));
+}
+
+function drawGraph(g, focus) {
+  cy.elements().remove();
+  const els = [];
+  for (const n of g.nodes) els.push({ data: { id: n.id, label: (n.name || n.id).slice(0, 28), doc: !!n.document,
+    color: META.colors[n.type] || "#888" }, classes: n.id === focus ? "focus" : "" });
+  for (const e of g.edges) {
+    const cnt = e.props && e.props.count ? e.props.count : e.n;
+    els.push({ data: { id: `${e.type}|${e.src}|${e.dst}`, source: e.src, target: e.dst,
+      label: e.type + (cnt > 1 ? ` ×${cnt}` : ""), w: Math.min(6, 1 + Math.log2(cnt || 1)) } });
+  }
+  cy.add(els);
+  cy.layout({ name: "cose", animate: false, nodeRepulsion: 9000, idealEdgeLength: 90 }).run();
+}
+
+let timer = null;
+$("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(doSearch, 200); });
+$("tab-results").onclick = () => { setTab("results"); doSearch(); };
+$("tab-findings").onclick = () => { setTab("findings"); showFindings(); };
+function setTab(t) { $("tab-results").classList.toggle("on", t === "results"); $("tab-findings").classList.toggle("on", t === "findings"); }
+
+async function doSearch() {
+  setTab("results");
+  const q = $("q").value.trim();
+  if (!q) { $("left").innerHTML = '<div class="empty">Type to search.</div>'; return; }
+  const r = await api(`/api/search?q=${encodeURIComponent(q)}`);
+  let h = "";
+  if (r.entities.length) h += "<h3>Entities</h3>" + r.entities.map(e =>
+    `<div class="item" data-id="${esc(e.id)}"><div class="t"><span class="tag">${esc(e.type)}</span>${esc(e.name)}</div></div>`).join("");
+  if (r.documents.length) h += "<h3>Documents</h3>" + r.documents.map(d =>
+    `<div class="item" data-id="${esc(d.id)}" data-doc="1"><div class="t">${esc(d.title || d.id)}</div><div class="s">${esc((d.time||"").slice(0,10))} · ${esc(d.snippet)}</div></div>`).join("");
+  $("left").innerHTML = h || '<div class="empty">Nothing found.</div>';
+  bindItems();
+}
+
+function bindItems() {
+  document.querySelectorAll("#left .item[data-id]").forEach(el => el.onclick = () => open(el.dataset.id, el.dataset.doc === "1"));
+}
+
+async function showFindings() {
+  const f = await api("/api/findings");
+  let h = "";
+  for (const p of f) {
+    h += `<h3>${esc(p.name)} <span class="muted">(${p.total})</span></h3><div class="item"><div class="s">${esc(p.description)}</div></div>`;
+    for (const r of p.rows.slice(0, 12)) {
+      const target = r.doc_id || (r.nodes && r.nodes[0]) || "";
+      h += `<div class="item" data-id="${esc(target)}" data-doc="${r.doc_id ? 1 : 0}"><div class="t">${esc(r.title)}</div>` +
+        (r.quote ? `<div class="s">“${esc(r.quote)}”</div>` : "") + `</div>`;
+    }
+  }
+  $("left").innerHTML = h || '<div class="empty">No findings yet. Run the pack first.</div>';
+  bindItems();
+}
+
+async function open(id, isDoc) {
+  if (!id) return;
+  if (isDoc) return openDoc(id);
+  try { await openEntity(id); } catch { openDoc(id); }
+}
+
+async function openEntity(id) {
+  const r = await api(`/api/entity/${encodeURIComponent(id)}`);
+  drawGraph(r.graph, r.node.id);
+  const props = Object.entries(r.node.props || {}).filter(([k, v]) => v !== null && v !== "" && k !== "flags");
+  let h = `<h2>${esc(r.node.name)}</h2><div class="muted"><span class="tag">${esc(r.node.type)}</span>${esc(r.node.id)}</div>`;
+  if (r.node.aliases && r.node.aliases.length) h += `<p class="muted">Also written as: ${r.node.aliases.map(esc).join(", ")}</p>`;
+  if (props.length) h += "<table>" + props.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("") + "</table>";
+  h += "<h3>Connections</h3><table>" + r.graph.edges.slice(0, 40).map(e => {
+    const other = e.src === r.node.id ? e.dst : e.src;
+    const dir = e.src === r.node.id ? "→" : "←";
+    const n = (r.graph.nodes.find(x => x.id === other) || {}).name || other;
+    const cnt = e.props && e.props.count ? ` ×${e.props.count}` : (e.n > 1 ? ` ×${e.n}` : "");
+    return `<tr><td>${esc(e.type)}${cnt}</td><td>${dir} <a data-id="${esc(other)}">${esc(n)}</a></td><td class="muted">${esc(e.lane)}</td></tr>`;
+  }).join("") + "</table>";
+  if (r.merges.length) h += "<h3>Why these were merged</h3><table>" + r.merges.map(m =>
+    `<tr><td>${esc(m.from_id)}</td><td>${esc(m.to_id)}</td><td>${esc(m.rule)} ${m.score < 1 ? esc(m.score) : ""}</td></tr>`).join("") + "</table>";
+  if (r.sources.length) h += "<h3>Where it comes from</h3><table>" + r.sources.slice(0, 15).map(s =>
+    `<tr><td class="muted">${esc(s.lane)}</td><td>${s.doc_id ? `<a data-id="${esc(s.doc_id)}" data-doc="1">${esc(s.doc_id)}</a>` : esc(s.field)}</td><td>${esc(s.quote || "")}</td></tr>`).join("") + "</table>";
+  $("info").innerHTML = h;
+  bindLinks();
+}
+
+async function openDoc(id) {
+  const r = await api(`/api/document/${encodeURIComponent(id)}`);
+  drawGraph(r.graph, id);
+  const d = r.document;
+  const text = d.text || "";
+  const marks = r.marks.filter(m => m.start != null && m.end != null && m.end <= text.length).sort((a, b) => a.start - b.start);
+  let out = "", pos = 0;
+  for (const m of marks) {
+    if (m.start < pos) continue;
+    out += esc(text.slice(pos, m.start)) + `<mark class="${esc(m.kind)}" title="${esc(m.label)}">${esc(text.slice(m.start, m.end))}</mark>`;
+    pos = m.end;
+  }
+  out += esc(text.slice(pos));
+  const f = d.fields || {};
+  const hdr = ["from", "to", "cc"].filter(k => f[k] && f[k].length).map(k => `<tr><th>${k}</th><td>${esc([].concat(f[k]).join(", "))}</td></tr>`).join("");
+  let h = `<h2>${esc(d.title || d.doc_id)}</h2><div class="muted">${esc((d.time || "").replace("T", " ").slice(0, 16))} · ${esc(d.doc_id)}</div>`;
+  if (hdr) h += `<table>${hdr}</table>`;
+  const flags = r.marks.filter(m => m.kind === "flag");
+  if (flags.length) h += `<p>${flags.map(m => `<span class="tag">${esc(m.label)}</span>`).join("")}</p>`;
+  h += `<h3>Text <span class="muted">(yellow: flag · blue: relationship · purple: entity)</span></h3><div class="doc">${out}</div>`;
+  if (r.rejected.length) h += "<h3>Rejected by the quote check</h3><table>" + r.rejected.map(x =>
+    `<tr><td>${esc(x.kind)}</td><td>${esc(x.reason)}</td><td class="muted">${esc(x.payload)}</td></tr>`).join("") + "</table>";
+  $("info").innerHTML = h;
+  bindLinks();
+}
+
+function bindLinks() { document.querySelectorAll("#info a[data-id]").forEach(a => a.onclick = () => open(a.dataset.id, a.dataset.doc === "1")); }
+init();
+</script>
+</body>
+</html>

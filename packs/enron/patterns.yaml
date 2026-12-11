@@ -1,0 +1,48 @@
+- name: offline_requests
+  description: Emails asking to take a conversation out of email.
+  template: flagged_documents
+  params: {flag: asks_to_take_offline, people_via: [SENT, TO, CC]}
+
+- name: destruction_late_2001
+  description: Emails about destroying documents between October and December 2001.
+  template: flagged_documents
+  params: {flag: mentions_document_destruction, date_from: "2001-10-01", date_to: "2001-12-31", people_via: [SENT, TO, CC]}
+
+- name: accounting_concerns
+  description: Emails where someone says the numbers or the accounting look wrong.
+  template: flagged_documents
+  params: {flag: raises_accounting_concern, people_via: [SENT, TO, CC]}
+
+- name: market_manipulation
+  description: Emails that describe moves meant to push market prices.
+  template: flagged_documents
+  params: {flag: mentions_market_manipulation, people_via: [SENT, TO, CC]}
+
+- name: bridge_people
+  description: People who connect otherwise separate groups.
+  template: bridge_nodes
+  params: {node_type: Person, edge_types: [EMAILED], top: 20}
+
+- name: contact_bursts
+  description: Pairs whose email volume jumped in one month.
+  template: burst
+  params: {edge_type: EMAILED, group: pair, period: month, factor: 3, min_value: 10}
+
+- name: groups
+  description: Clusters of people who mostly email each other.
+  template: community_outliers
+  params: {node_type: Person, edge_types: [EMAILED], weight_prop: count, top: 15}
+
+- name: multi_deal_people
+  description: People tied to more than one deal (Cypher; needs Neo4j).
+  cypher: >
+    MATCH (p:Person)-[:INVOLVED_IN]->(d:Deal)
+    WITH p, collect(DISTINCT d.name) AS deals WHERE size(deals) > 1
+    RETURN p.name AS person, deals ORDER BY size(deals) DESC LIMIT 50
+
+- name: concern_recipients
+  description: Who received emails raising accounting concerns (Cypher; needs Neo4j).
+  cypher: >
+    MATCH (e:Email)-[:TO|CC]->(a:EmailAddress)<-[:USES]-(p:Person)
+    WHERE 'raises_accounting_concern' IN e.flags
+    RETURN p.name AS person, count(e) AS emails ORDER BY emails DESC LIMIT 50

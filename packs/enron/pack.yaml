@@ -1,0 +1,25 @@
+name: enron
+title: Enron email (CMU release)
+description: >
+  About half a million emails from roughly 150 Enron mailboxes, released publicly by
+  FERC and cleaned up by Carnegie Mellon. Headers go through the structured lane for
+  free; the model reads only email bodies.
+version: 1
+sources:
+  - name: emails
+    connector: maildir
+    path: data/maildir
+fetch:
+  url: https://www.cs.cmu.edu/~enron/enron_mail_20150507.tar.gz
+  dest: data
+  expect: maildir
+  approx_size: "a few hundred MB download, about 1.7 GB unpacked"
+sample:
+  source: emails
+  size: 10000
+  prefer_years: [2000, 2001, 2002]
+cost:
+  spend_cap_usd: 5.0
+  est_output_tokens_per_doc: 350
+  smoke_batch: 1000
+  abort_if_over_estimate: 1.5

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+state/
+.env
+# real downloads stay out of git; the small fixture and child care data are committed
+packs/*/data/maildir/
+packs/*/data/*.tar.gz
+packs/*/data/*.part

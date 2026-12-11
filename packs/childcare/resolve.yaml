@@ -1,0 +1,3 @@
+# Addresses are normalized by the structured lane, so "12 Oak Street" and "12 Oak St." are one node.
+# Nothing else needs merging in this pack.
+overrides: overrides.yaml

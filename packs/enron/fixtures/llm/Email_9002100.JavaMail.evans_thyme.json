@@ -1,0 +1,10 @@
+{
+  "entities": [],
+  "relationships": [],
+  "flags": [
+    {
+      "flag": "asks_to_take_offline",
+      "quote": "Let's not put this in email."
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+# kg-platform
+
+One engine for building knowledge graphs, and a small folder of YAML (a "pack") for each use case.
+Adding a use case means writing a pack, not changing code. The engine never names a use case; a test
+checks that.
+
+Shipped packs:
+
+- `childcare`: a synthetic child care subsidy dataset with eight planted problems (over capacity,
+  double billing, shared bank accounts and addresses, billing after closure, payment spikes). Free to
+  run, no model calls.
+- `enron`: the public Enron email corpus. Headers become a graph for free; Claude Haiku reads only the
+  email bodies, and only when you run the paid pilot yourself.
+
+## Quick start
+
+```bash
+uv sync                    # or: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+kg run --pack childcare    # about 5 seconds, prints "checks: 8 of 8 passed"
+kg serve --pack childcare  # http://127.0.0.1:8000
+pytest                     # 15 tests, no network, no API calls
+```
+
+Try the Enron pack on the small stand-in mailbox that ships with it (invented people, recorded
+model answers, nothing paid):
+
+```bash
+kg --data-dir packs/enron/fixtures run --pack enron
+kg --data-dir packs/enron/fixtures serve --pack enron
+```
+
+## The Enron pilot (the only step that costs money)
+
+```bash
+ant auth login             # or put ANTHROPIC_API_KEY in .env (see .env.example; .env is never committed)
+kg fetch --pack enron      # downloads the CMU release (a few hundred MB, about 1.7 GB unpacked)
+kg pilot --pack enron      # dry run: samples 10,000 emails, builds the free graph, prints the estimate
+kg pilot --pack enron --confirm-spend   # the paid run
+kg serve --pack enron
+```
+
+What `--confirm-spend` does, in order:
+
+1. Refuses to start if the estimate (assuming no cache hits) plus anything already spent on this pack
+   would pass the pack's cap (`spend_cap_usd`, $5 for Enron).
+2. Sends a smoke batch of 1,000 emails through the Message Batches API (half price).
+3. Stops if that batch cost more than 1.5 times the estimate per email.
+4. Sends the rest, then resolves, indexes, runs the patterns and writes the report.
+
+The estimate on the stand-in mailbox works out to about $0.91 per 10,000 emails on Claude Haiku 5.5.
+Every answer is cached by request, so re-running after a crash does not pay twice.
+
+## How it works
+
+```
+sources ──► structured lane (free, deterministic) ──┐
+        └─► text lane (LLM reads free text only) ───┼─► SQLite store ─► resolve ─► graph view ─► patterns ─► report
+                                                    │   (provenance on        (merges, never      + search screen
+                                                    │    every fact)          deletes)
+```
+
+- **Two lanes.** Anything already structured (CSV columns, email headers) is mapped by YAML. The model
+  only reads free text. Every fact it returns must quote the text; quotes that are not in the text are
+  rejected and kept in a `rejected` table so you can see them.
+- **Provenance.** Every entity and edge records its document, field or quote, lane and run.
+- **Resolution.** Derived entities (for example a person from `first.last@domain`), shared-neighbor
+  rules, alias files, fuzzy names with nicknames, and manual same/different overrides. Merges are
+  recorded, never destructive; `kg explain <id>` shows why things merged.
+- **Patterns.** Reusable templates (`flagged_documents`, `bridge_nodes`, `burst`, `shared_identifier`,
+  `over_limit`, `duplicate_claim`, `edge_outside_window`, `path_between`, `community_outliers`) filled
+  in from `patterns.yaml`, or raw Cypher when Neo4j is running.
+- **Golden checks.** `golden.yaml` says what a correct run must find. `kg run` prints how many pass.
+
+## Writing a pack
+
+```
+packs/<name>/
+  pack.yaml        sources, optional fetch, sample, cost cap
+  schema.yaml      document, entity and relationship types; flags; derived edges
+  structured.yaml  how columns or headers become entities and edges
+  extract.yaml     text lane: on or off, model, which field, instructions
+  examples/*.yaml  worked examples for the prompt (quotes must appear in the text)
+  resolve.yaml     derive, same_if, aliases, fuzzy names, overrides
+  patterns.yaml    templates with parameters, or Cypher
+  views.yaml       what the search screen shows first
+  golden.yaml      checks a correct run must pass
+```
+
+`kg validate --pack <name>` checks the files against each other before any data is read. Start by
+copying `packs/childcare` (no text lane) or `packs/enron` (both lanes).
+
+## Optional pieces
+
+- **Neo4j** (`docker compose up -d neo4j`, then set the `KG_NEO4J_*` values from `.env.example`) mirrors
+  the graph for Cypher patterns. Without it, Cypher patterns are reported as skipped.
+- **Local models:** `kg run --provider ollama` uses a local Ollama server for the text lane at no cost.
+
+## Not built yet
+
+- Vector search over document text (the brief's embedding index). Search today is SQLite full-text
+  (BM25) over entities and documents.
+- The real Enron download, the live Claude calls and the Neo4j mirror have not been run end to end
+  from the build environment; the stand-in mailbox and the child care pack have.

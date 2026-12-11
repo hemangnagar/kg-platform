@@ -1,0 +1,69 @@
+documents:
+  Email:
+    description: One email (duplicates across mailboxes are merged by content).
+
+entities:
+  Person:
+    description: A named person.
+    display: name
+    properties: {name: string, first_name: string, last_name: string}
+  EmailAddress:
+    description: An email address seen in a header.
+    properties: {}
+  Organization:
+    description: A company, bank, partnership, agency or other named organization.
+    display: name
+    properties: {name: string}
+  Deal:
+    description: A named deal, project, transaction or trading strategy.
+    display: name
+    properties: {name: string}
+  Location:
+    description: A named place (city, office, plant, pipeline point).
+    display: name
+    properties: {name: string}
+
+relationships:
+  SENT: {from: EmailAddress, to: Email, temporal: true, description: The address sent the email.}
+  TO: {from: Email, to: EmailAddress, temporal: true, description: The email went to this address.}
+  CC: {from: Email, to: EmailAddress, temporal: true, description: The address was copied.}
+  BCC: {from: Email, to: EmailAddress, temporal: true, description: The address was blind-copied.}
+  USES: {from: Person, to: EmailAddress, description: The person uses this address.}
+  EMAILED:
+    from: Person
+    to: Person
+    temporal: true
+    description: One person emailed another (direct, cc or bcc), counted over all emails.
+    properties: {count: int, first: datetime, last: datetime, by_month: string}
+    derived:
+      hops: ["USES>", "SENT>", "TO|CC|BCC>", "<USES"]
+      aggregate: [count, first, last, by_month]
+  WORKS_FOR:
+    from: Person
+    to: Organization
+    temporal: true
+    detail_as: title
+    description: The person works for or represents the organization (detail is their job title if stated).
+    properties: {title: string}
+  REPORTS_TO: {from: Person, to: Person, temporal: true, description: The first person reports to the second.}
+  INVOLVED_IN: {from: Person, to: Deal, temporal: true, description: The person works on or decides about the deal.}
+  PARTY_TO: {from: Organization, to: Deal, temporal: true, description: The organization is a party to the deal.}
+  MET_WITH: {from: Person, to: Person, temporal: true, description: The two people met in person or on a call.}
+  INSTRUCTED: {from: Person, to: Person, temporal: true, description: The first person told the second to do something.}
+
+flags:
+  asks_to_take_offline:
+    description: The writer asks to move the conversation out of email (talk in person, call, "take this offline", "don't put this in writing").
+    applies_to: Email
+  mentions_document_destruction:
+    description: The text asks for or describes deleting, shredding or throwing away documents, files or email.
+    applies_to: Email
+  raises_accounting_concern:
+    description: The writer says the accounting, booking, valuation or reported numbers look wrong or worrying.
+    applies_to: Email
+  mentions_offbook_entity:
+    description: The text names a partnership or special-purpose entity used to keep assets or debt off the balance sheet.
+    applies_to: Email
+  mentions_market_manipulation:
+    description: The text describes holding back supply, false scheduling or other moves meant to push market prices.
+    applies_to: Email

@@ -1,0 +1,31 @@
+- name: over_capacity
+  description: Providers that billed for more children on one day than their licensed capacity.
+  template: over_limit
+  params: {entity_type: Provider, limit_prop: capacity, edge_type: CLAIMED_FOR, period: day}
+
+- name: double_billed_children
+  description: Children billed by more than one provider on the same day.
+  template: duplicate_claim
+  params: {edge_type: CLAIMED_FOR, period: day}
+
+- name: shared_accounts_and_addresses
+  description: Deposit accounts or addresses shared by providers with different owners.
+  template: shared_identifier
+  params: {entity_type: Provider, identifier_types: [Address, BankAccount], via: [LOCATED_AT, DEPOSITS_TO], min_entities: 2}
+
+- name: billing_after_closure
+  description: Claims dated after the provider's closing date.
+  template: edge_outside_window
+  params: {entity_type: Provider, edge_type: CLAIMED_FOR, start_prop: licensed_on, end_prop: closed_on}
+
+- name: payment_spikes
+  description: Weeks where a provider's payments jump far above its usual week.
+  template: burst
+  params: {edge_type: PAID, group: source, measure: "sum:amount", period: week, factor: 3, min_value: 1000}
+
+- name: owners_with_many_providers
+  description: Example of a raw Cypher pattern (runs only when Neo4j is connected).
+  cypher: >
+    MATCH (p:Provider)-[:OWNED_BY]->(o:Owner)
+    WITH o, count(p) AS providers WHERE providers > 1
+    RETURN o.name AS owner, providers ORDER BY providers DESC

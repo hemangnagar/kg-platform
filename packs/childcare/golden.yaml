@@ -1,0 +1,10 @@
+# Expected answers come from truth.yaml, written by tools/generate.py.
+checks:
+  - {name: finds all over-capacity providers, kind: pattern_includes, pattern: over_capacity, expect: ["Provider:P007", "Provider:P013", "Provider:P029"]}
+  - {name: finds both double-billed children, kind: pattern_includes, pattern: double_billed_children, expect: ["Child:C0101", "Child:C0202"]}
+  - {name: finds the shared deposit account, kind: pattern_includes, pattern: shared_accounts_and_addresses, expect: ["Provider:P031", "Provider:P032", "Provider:P033"]}
+  - {name: finds the shared address despite spelling, kind: pattern_includes, pattern: shared_accounts_and_addresses, expect: ["Provider:P036", "Provider:P037"]}
+  - {name: finds billing after closure, kind: pattern_includes, pattern: billing_after_closure, expect: ["Provider:P018"]}
+  - {name: finds the payment spike, kind: pattern_includes, pattern: payment_spikes, expect: ["Provider:P025"]}
+  - {name: owners and providers connect, kind: path_exists, a: "Provider:P031", b: "Provider:P033", max_hops: 2}
+  - {name: all claims loaded, kind: count_at_least, what: "edges:CLAIMED_FOR", at_least: 60000}

@@ -1,0 +1,3 @@
+title: Enron email
+colors: {Person: "#2f6fdf", EmailAddress: "#9aa5b1", Organization: "#8a4fd8", Deal: "#d1495b", Location: "#2a9d8f", Email: "#e0a100"}
+search_types: [Person, Organization, Deal, Location, EmailAddress]

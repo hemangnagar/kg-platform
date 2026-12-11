@@ -1,0 +1,14 @@
+derive_entities:
+  - from_type: EmailAddress
+    regex: "(?P<first>[a-z]+)\\.(?P<last>[a-z]+)@enron\\.com"
+    create_type: Person
+    key: "{first}.{last}"
+    props: {first_name: "{first|title}", last_name: "{last|title}", name: "{first|title} {last|title}"}
+    link: USES
+same_if:
+  - {type: Person, shares_neighbor_via: USES}
+fuzzy:
+  - {type: Person, threshold: 0.93}
+nicknames: nicknames.yaml
+aliases: {Organization: aliases/organizations.yaml}
+overrides: overrides.yaml

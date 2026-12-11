@@ -1,0 +1,16 @@
+enabled: true
+model: claude-haiku-5-5
+effort: low
+documents_per_request: 20
+max_tokens: 8000
+prompt_version: "1"
+input: {source: emails, field: text, clean: email_body, max_chars: 4000}
+context_fields: [from, to, title, time]
+entities: [Person, Organization, Deal, Location]
+relationships: [WORKS_FOR, REPORTS_TO, INVOLVED_IN, PARTY_TO, MET_WITH, INSTRUCTED]
+flags: [asks_to_take_offline, mentions_document_destruction, raises_accounting_concern, mentions_offbook_entity, mentions_market_manipulation]
+instructions: |
+  You read business emails from an energy company's archive and pull out facts for a knowledge graph.
+  You get a JSON list of emails. For each one, list the people, organizations, deals and places the
+  text names, the relationships between them that the text states, and any flags that clearly apply.
+  Most routine emails have nothing to extract. Signatures count as text, so a name in a signature is fine.

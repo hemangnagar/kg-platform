@@ -1,0 +1,16 @@
+doc_id: example-2
+context: {from: a.writer@example.com, title: Visit}
+text: "Sam Reyes and I met with Lucia Varga of Harbor Bank in Denver about the Bluebird financing. Sam reports to me now. Keep this between us and call me rather than replying here."
+output:
+  entities:
+    - {ref: e1, type: Person, name: Sam Reyes, quote: "Sam Reyes and I met with Lucia Varga"}
+    - {ref: e2, type: Person, name: Lucia Varga, quote: "Lucia Varga of Harbor Bank"}
+    - {ref: e3, type: Organization, name: Harbor Bank, quote: "Lucia Varga of Harbor Bank"}
+    - {ref: e4, type: Location, name: Denver, quote: "in Denver"}
+    - {ref: e5, type: Deal, name: Bluebird financing, quote: "about the Bluebird financing"}
+  relationships:
+    - {type: MET_WITH, from: e1, to: e2, detail: "", quote: "Sam Reyes and I met with Lucia Varga"}
+    - {type: WORKS_FOR, from: e2, to: e3, detail: "", quote: "Lucia Varga of Harbor Bank"}
+    - {type: PARTY_TO, from: e3, to: e5, detail: "", quote: "Harbor Bank in Denver about the Bluebird financing"}
+  flags:
+    - {flag: asks_to_take_offline, quote: "call me rather than replying here"}

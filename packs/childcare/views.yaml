@@ -1,0 +1,3 @@
+title: Child care subsidy claims (synthetic)
+colors: {Provider: "#2f6fdf", Owner: "#8a4fd8", Child: "#e0a100", Address: "#2a9d8f", BankAccount: "#d1495b"}
+search_types: [Provider, Owner, Child, Address, BankAccount]

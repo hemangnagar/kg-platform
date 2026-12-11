@@ -1,0 +1,3 @@
+# The child care data is all structured, so the text lane is off.
+# Turn it on (and add examples/) if case notes or provider letters arrive later.
+enabled: false

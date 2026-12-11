@@ -1,0 +1,38 @@
+entities:
+  Provider:
+    description: A licensed child care provider that bills the subsidy program.
+    display: name
+    properties: {name: string, capacity: int, licensed_on: date, closed_on: date, phone: string}
+  Owner:
+    description: A person who owns one or more providers.
+    display: name
+    properties: {name: string}
+  Child:
+    description: A child whose care is billed to the program.
+    display: name
+    properties: {name: string, birth_year: int}
+  Address:
+    description: A street address, normalized so small spelling differences match.
+    display: text
+    properties: {text: string}
+  BankAccount:
+    description: A deposit account that receives subsidy payments (DEMO labels only).
+    display: label
+    properties: {label: string}
+
+relationships:
+  OWNED_BY: {from: Provider, to: Owner, description: The provider is owned by this person.}
+  LOCATED_AT: {from: [Provider, Owner], to: Address, description: Where the provider operates or the owner lives.}
+  DEPOSITS_TO: {from: Provider, to: BankAccount, description: The account on file for the provider's payments.}
+  CLAIMED_FOR:
+    from: Provider
+    to: Child
+    temporal: true
+    description: One claim for one day of care.
+    properties: {claim_id: string, hours: float, amount: float}
+  PAID:
+    from: Provider
+    to: BankAccount
+    temporal: true
+    description: One subsidy payment to the provider's account.
+    properties: {payment_id: string, amount: float}

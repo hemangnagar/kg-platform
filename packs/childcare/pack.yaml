@@ -1,0 +1,14 @@
+name: childcare
+title: Child care subsidy claims (synthetic demo)
+description: >
+  Providers bill a subsidy program for the children they care for. The graph links
+  providers, owners, addresses, deposit accounts, children, claims and payments so
+  the patterns can surface billing that doesn't add up.
+version: 1
+synthetic: true
+sources:
+  - {name: owners, connector: csv, path: data/owners.csv}
+  - {name: providers, connector: csv, path: data/providers.csv}
+  - {name: children, connector: csv, path: data/children.csv}
+  - {name: claims, connector: csv, path: data/claims.csv}
+  - {name: payments, connector: csv, path: data/payments.csv}

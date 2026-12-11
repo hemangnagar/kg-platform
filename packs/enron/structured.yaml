@@ -1,0 +1,26 @@
+emails:
+  record_id: "message_id | strip('<>')"
+  document:
+    type: Email
+    id: "message_id | strip('<>')"
+    title: subject
+    text: body
+    time: date
+    fields:
+      from: "from | email"
+      to: "to | emails"
+      cc: "cc | emails"
+      x_from: x_from
+      x_to: x_to
+      mailbox: mailbox
+      folder: folder
+  entities:
+    - {type: EmailAddress, key: "from | email"}
+    - {type: EmailAddress, key: "to | emails"}
+    - {type: EmailAddress, key: "cc | emails"}
+    - {type: EmailAddress, key: "bcc | emails"}
+  edges:
+    - {type: SENT, from: {type: EmailAddress, key: "from | email"}, to: document, time: date}
+    - {type: TO, from: document, to: {type: EmailAddress, key: "to | emails"}, time: date}
+    - {type: CC, from: document, to: {type: EmailAddress, key: "cc | emails"}, time: date}
+    - {type: BCC, from: document, to: {type: EmailAddress, key: "bcc | emails"}, time: date}

@@ -1,0 +1,17 @@
+{
+  "entities": [
+    {
+      "ref": "e1",
+      "type": "Person",
+      "name": "Dana Marsh",
+      "quote": "Dana Marsh"
+    }
+  ],
+  "relationships": [],
+  "flags": [
+    {
+      "flag": "raises_accounting_concern",
+      "quote": "I think the numbers are wrong"
+    }
+  ]
+}
