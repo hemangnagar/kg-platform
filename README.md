@@ -18,18 +18,10 @@ Shipped packs:
 uv sync --extra dev               # or: python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 uv run kg run --pack childcare    # about 5 seconds, prints "checks: 8 of 8 passed"
 uv run kg serve --pack childcare  # http://127.0.0.1:8000
-uv run pytest                     # 15 tests, no network, no API calls
+uv run pytest                     # 12 tests, no network, no API calls
 ```
 
 (With an activated virtualenv, drop the `uv run` prefix.)
-
-Try the Enron pack on the small stand-in mailbox that ships with it (invented people, recorded
-model answers, nothing paid):
-
-```bash
-uv run kg --data-dir packs/enron/fixtures run --pack enron
-uv run kg --data-dir packs/enron/fixtures serve --pack enron
-```
 
 ## The Enron pilot (the only step that costs money)
 
@@ -114,5 +106,5 @@ copying `packs/childcare` (no text lane) or `packs/enron` (both lanes).
   (BM25) over entities and documents.
 - The live Claude calls and the Neo4j mirror have not been run end to end. The real Enron download and
   the free dry-run pilot have (517,401 files, 150 mailboxes).
-- `packs/enron/golden.yaml` still holds the stand-in mailbox's answers, so on the real corpus
-  `kg pilot` prints `checks: 1 of 8 passed`; that is expected until real known answers replace them.
+- `packs/enron/golden.yaml` has no checks yet; it needs questions whose answers are known from public
+  reporting. The invented stand-in mailbox and the tests built on its answers were removed.

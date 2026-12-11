@@ -1,11 +1,2 @@
-# These checks run against the small invented fixture (fixtures/make_fixture.py).
-# For the real pilot, replace them with questions whose answers are known from public reporting.
-checks:
-  - {name: duplicate inbox copy merged, kind: count_at_least, what: "edges:SENT", at_least: 100}
-  - {name: offline request found, kind: pattern_includes, pattern: offline_requests, expect: ["Email:9002100.JavaMail.evans@thyme"]}
-  - {name: shredding email found in late 2001, kind: pattern_includes, pattern: destruction_late_2001, expect: ["Email:9005100.JavaMail.evans@thyme"]}
-  - {name: both accounting concerns found, kind: pattern_includes, pattern: accounting_concerns, expect: ["Email:9001100.JavaMail.evans@thyme", "Email:9006100.JavaMail.evans@thyme"]}
-  - {name: Jeff in text is Jeffrey from the headers, kind: entity_exists, expect: ["Person:jeffrey.hale"]}
-  - {name: October burst between Ruth and Jeffrey, kind: pattern_includes, pattern: contact_bursts, expect: ["Person:ruth.ortiz", "Person:jeffrey.hale"]}
-  - {name: Dana connects to the external banker, kind: path_exists, a: "Person:dana.marsh", b: "Person:nate cole", max_hops: 4}
-  - {name: search finds the shredding email, kind: search_finds, query: "shred drafts", expect: ["Email:9005100.JavaMail.evans@thyme"]}
+# No checks yet. Add questions whose answers are known from public reporting on the real corpus.
+checks: []

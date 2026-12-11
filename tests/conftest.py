@@ -16,8 +16,16 @@ def state(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def enron_fixture(state, monkeypatch):
-    monkeypatch.setenv("KG_DATA_DIR", str(ROOT / "packs" / "enron" / "fixtures"))
+def enron_mail(state, tmp_path, monkeypatch):
+    """Three throwaway emails in a temporary maildir, so the cost gate can be tested without the download."""
+    box = tmp_path / "data" / "data" / "maildir" / "sender-a" / "sent_items"
+    box.mkdir(parents=True)
+    for i in range(1, 4):
+        (box / f"{i}.").write_text(
+            f"Message-ID: <{i}.test@example.com>\nDate: Mon, {i} Oct 2001 09:00:00 -0700\n"
+            f"From: sender.a@example.com\nTo: reader.b@example.com\nSubject: test {i}\n\n"
+            f"Test message number {i}.\n")
+    monkeypatch.setenv("KG_DATA_DIR", str(tmp_path / "data"))
     return state
 
 
