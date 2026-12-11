@@ -58,7 +58,9 @@ What `--confirm-spend` does, in order:
 3. Stops if that batch cost more than 1.5 times the estimate per email.
 4. Sends the rest, then resolves, indexes, runs the patterns and writes the report.
 
-The estimate on the stand-in mailbox works out to about $0.91 per 10,000 emails on Claude Haiku 5.5.
+On the real corpus (dry run, December 2026) the 10,000-email sample has 9,434 emails with new text to
+read, and the estimate is about $0.96 on Claude Haiku 5.5 through batches ($0.98 if the cache never
+hits). Most of that is the assumed 350 output tokens per email, which only the smoke batch can confirm.
 Every answer is cached by request, so re-running after a crash does not pay twice.
 
 ## How it works
@@ -110,5 +112,7 @@ copying `packs/childcare` (no text lane) or `packs/enron` (both lanes).
 
 - Vector search over document text (the brief's embedding index). Search today is SQLite full-text
   (BM25) over entities and documents.
-- The real Enron download, the live Claude calls and the Neo4j mirror have not been run end to end
-  from the build environment; the stand-in mailbox and the child care pack have.
+- The live Claude calls and the Neo4j mirror have not been run end to end. The real Enron download and
+  the free dry-run pilot have (517,401 files, 150 mailboxes).
+- `packs/enron/golden.yaml` still holds the stand-in mailbox's answers, so on the real corpus
+  `kg pilot` prints `checks: 1 of 8 passed`; that is expected until real known answers replace them.
