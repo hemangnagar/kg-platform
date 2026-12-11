@@ -259,6 +259,8 @@ def pilot(pack, confirm_spend: bool = False, log=print, store: Store | None = No
                     break
                 part = stage_extract(pack, store, "anthropic", log=log, docs=todo)
                 rest.update({k: v for k, v in part.items() if isinstance(v, int)})
+                if not part.get("requests"):
+                    break  # only documents with no text are left; they never get marked done
                 log(f"  spent so far ${store.total_spend():.2f}")
             results["extract"] = {"smoke": smoke, "rest": dict(rest)}
     results["resolve"] = stage_resolve(pack, store, log=log)
